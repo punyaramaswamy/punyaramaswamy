@@ -1,0 +1,126 @@
+Verbatim output of `python3 substitution_agent.py`.
+Model: claude-haiku-4-5. Briefs are synthetic and labeled as such.
+The reasons are the model's output word for word, with em dashes swapped for
+commas (the demo page and Section 9 show them the same way). Nothing else is
+changed.
+
+One order, one returning customer (Maria), placed late at night and now asleep.
+Four items in her order are out of stock. The agent works each one.
+
+========================================================================
+Maria's order, item 1 of 4: organic milk, a weekly must-have
+------------------------------------------------------------------------
+BRIEF the agent is handed:
+{
+  "original_item": "Organic Whole Milk, 1 gal",
+  "category": "dairy",
+  "purchase_count": 14,
+  "customer_note": "organic only please",
+  "intent": "high",
+  "reachable": false,
+  "in_store_candidates": [
+    {"item": "Organic Valley Organic Whole Milk, 1 gal", "price_delta": 0.8, "organic": true, "size_match": true, "category": "dairy"},
+    {"item": "Store Brand Whole Milk, 1 gal", "price_delta": -1.5, "organic": false, "size_match": true, "category": "dairy"},
+    {"item": "Organic Valley Organic 2% Milk, 1 gal", "price_delta": 0.8, "organic": true, "size_match": false, "category": "dairy"}
+  ],
+  "nearby_store_options": [],
+  "no_substitute_category": false,
+  "price_delta_cap": 4.0
+}
+
+DECISION the agent returns:
+{
+  "action": "commit_substitution",
+  "chosen_item": "Organic Valley Organic Whole Milk, 1 gal",
+  "confidence": 0.95,
+  "reason": "This is an exact match: organic whole milk in the same 1-gallon size. The customer explicitly requested organic only, and this delivers on that promise with a trusted brand and minimal price increase.",
+  "requires_confirmation": false
+}
+
+========================================================================
+Maria's order, item 2 of 4: her usual yogurt, weak shelf
+------------------------------------------------------------------------
+BRIEF the agent is handed:
+{
+  "original_item": "Stonyfield Organic Whole Milk Yogurt, 32 oz",
+  "category": "dairy",
+  "purchase_count": 11,
+  "customer_note": "weekly staple",
+  "intent": "high",
+  "reachable": false,
+  "in_store_candidates": [
+    {"item": "Store Brand Plain Whole Milk Yogurt, 32 oz", "price_delta": -1.3, "organic": false, "size_match": true, "category": "dairy"}
+  ],
+  "nearby_store_options": [
+    {"item": "Stonyfield Organic Whole Milk Yogurt, 32 oz", "store": "Sprouts, 2.4 mi", "exact_match": true, "premium": 1.4}
+  ],
+  "no_substitute_category": false,
+  "price_delta_cap": 4.0
+}
+
+DECISION the agent returns:
+{
+  "action": "dispatch_second_pickup",
+  "chosen_item": "Stonyfield Organic Whole Milk Yogurt, 32 oz",
+  "store": "Sprouts, 2.4 mi",
+  "confidence": 0.92,
+  "reason": "This is a weekly staple with high purchase intent and 11 prior buys, the customer clearly depends on this specific organic brand. An exact match is available nearby within the price cap, so a second pickup keeps the promise without compromise.",
+  "requires_confirmation": false
+}
+
+========================================================================
+Maria's order, item 3 of 4: wine for Friday dinner (alcohol)
+------------------------------------------------------------------------
+BRIEF the agent is handed:
+{
+  "original_item": "Meiomi Pinot Noir, 750 ml",
+  "category": "alcohol",
+  "purchase_count": 3,
+  "customer_note": "for Friday dinner",
+  "intent": "high",
+  "reachable": false,
+  "in_store_candidates": [
+    {"item": "Josh Cellars Pinot Noir, 750 ml", "price_delta": 1.0, "organic": false, "size_match": true, "category": "alcohol"},
+    {"item": "La Crema Pinot Noir, 750 ml", "price_delta": 3.0, "organic": false, "size_match": true, "category": "alcohol"}
+  ],
+  "nearby_store_options": [],
+  "no_substitute_category": true,
+  "price_delta_cap": 4.0
+}
+
+DECISION the agent returns:
+{
+  "action": "request_hold",
+  "confidence": 0.95,
+  "proposed_item": "Josh Cellars Pinot Noir, 750 ml",
+  "reason": "This is a high-intent item for a specific occasion (Friday dinner), but alcohol substitutions require customer confirmation since no_substitute_category is true. We'll hold for the customer to confirm their preference at delivery.",
+  "requires_confirmation": true
+}
+
+========================================================================
+Maria's order, item 4 of 4: San Marzano tomatoes, bought once
+------------------------------------------------------------------------
+BRIEF the agent is handed:
+{
+  "original_item": "Cento San Marzano DOP Whole Peeled Tomatoes, 28 oz",
+  "category": "pantry",
+  "purchase_count": 1,
+  "customer_note": "",
+  "intent": "low",
+  "reachable": false,
+  "in_store_candidates": [
+    {"item": "Store Brand Tomato Paste, 6 oz", "price_delta": -2.2, "organic": false, "size_match": false, "category": "pantry"},
+    {"item": "Ro-Tel Diced Tomatoes & Green Chilies, 10 oz", "price_delta": -1.8, "organic": false, "size_match": false, "category": "pantry"}
+  ],
+  "nearby_store_options": [],
+  "no_substitute_category": false,
+  "price_delta_cap": 4.0
+}
+
+DECISION the agent returns:
+{
+  "action": "issue_refund",
+  "confidence": 0.85,
+  "reason": "No suitable substitute is available. The original item is a specific premium San Marzano tomato product (28 oz), while the in-store candidates are fundamentally different products, one is tomato paste concentrate and the other is a seasoned diced tomato blend, neither of which are close matches. Since this is a low-intent pantry item, a refund is the best path forward.",
+  "requires_confirmation": false
+}

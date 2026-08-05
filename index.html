@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When the chat goes quiet: a grocery substitution agent</title>
+<style>
+  :root{
+    --ink:#1c1c1e; --muted:#6b7280; --line:#e5e7eb; --bg:#f7f7f5; --card:#ffffff;
+    --green:#1a7f4b; --green-bg:#e8f5ee;
+    --blue:#1d63c9; --blue-bg:#e8f0fc;
+    --amber:#9a6b00; --amber-bg:#fbf1da;
+    --slate:#475569; --slate-bg:#eef1f5;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px; margin:0 auto; padding:40px 20px 80px}
+  header.top{margin-bottom:8px}
+  .kicker{font-size:13px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin:0 0 6px}
+  h1{font-size:26px; line-height:1.25; margin:0 0 6px; font-weight:650}
+  .sub{color:var(--muted); font-size:15px; margin:0 0 28px}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,.03)}
+
+  /* progress */
+  .progress{display:flex; gap:8px; margin:0 0 20px}
+  .dot{height:6px; flex:1; border-radius:99px; background:var(--line)}
+  .dot.done{background:var(--ink)}
+  .dot.active{background:var(--ink); opacity:.55}
+
+  .scene-label{font-size:13px; color:var(--muted); margin:0 0 12px; letter-spacing:.02em}
+  h2{font-size:20px; margin:0 0 4px; font-weight:640}
+  .trigger{font-size:14px; color:var(--muted); margin:0 0 18px}
+
+  .facts{border-top:1px solid var(--line); padding-top:16px; margin-top:4px}
+  .facts h3, .decision h3{font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 10px}
+  .row{display:flex; gap:10px; font-size:14px; padding:3px 0}
+  .row .k{color:var(--muted); min-width:120px}
+  .row .v{color:var(--ink)}
+  .cands{margin:8px 0 0; padding:0; list-style:none}
+  .cands li{font-size:13.5px; color:var(--ink); padding:2px 0}
+  .cands .flag{color:var(--muted)}
+
+  /* thinking */
+  .thinking{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:14px; padding:18px 0 6px}
+  .thinking .balls{display:inline-flex; gap:4px}
+  .thinking .balls i{width:6px; height:6px; border-radius:50%; background:var(--muted); display:inline-block; animation:blink 1.2s infinite}
+  .thinking .balls i:nth-child(2){animation-delay:.2s}
+  .thinking .balls i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+  .decision{border-top:1px solid var(--line); margin-top:18px; padding-top:16px}
+  .badge{display:inline-block; font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:99px; letter-spacing:.02em}
+  .b-green{color:var(--green); background:var(--green-bg)}
+  .b-blue{color:var(--blue); background:var(--blue-bg)}
+  .b-amber{color:var(--amber); background:var(--amber-bg)}
+  .b-slate{color:var(--slate); background:var(--slate-bg)}
+  .chosen{font-size:15.5px; font-weight:600; margin:12px 0 2px}
+  .conf{font-size:13px; color:var(--muted); margin:0 0 12px}
+  .reason{font-size:14.5px; margin:0; padding:12px 14px; background:var(--bg); border-radius:10px; border:1px solid var(--line)}
+  .without{font-size:13.5px; color:var(--muted); margin:14px 0 0; font-style:italic}
+
+  .controls{display:flex; justify-content:space-between; align-items:center; margin-top:22px}
+  button{
+    font:inherit; font-size:15px; font-weight:560; cursor:pointer; border-radius:10px;
+    border:1px solid var(--ink); background:var(--ink); color:#fff; padding:11px 20px;
+  }
+  button.ghost{background:transparent; color:var(--ink)}
+  button:disabled{opacity:.3; cursor:default}
+  button.wide{width:100%}
+
+  .lead{font-size:15px}
+  .lead p{margin:0 0 14px}
+  .lead .handoff{font-weight:600; color:var(--ink); border-left:3px solid var(--ink);
+    padding:2px 0 2px 14px; margin:0 0 16px}
+  .tally{list-style:none; margin:6px 0 0; padding:0}
+  .tally li{display:flex; gap:12px; padding:10px 0; border-top:1px solid var(--line); font-size:14.5px}
+  .tally li .t-badge{min-width:120px}
+  .pitch{font-size:16px; font-weight:560; margin:18px 0 0; line-height:1.5}
+
+  footer{margin-top:26px; font-size:12.5px; color:var(--muted); line-height:1.5}
+  footer a{color:var(--muted)}
+
+  /* ---- animated opening scene ---- */
+  .scene{position:relative; height:300px; border-radius:16px; overflow:hidden; margin:0 0 22px;
+    background:linear-gradient(180deg,#e0efec,#eef5f2);
+    animation:dayToNight 5s ease-in forwards;}
+  @keyframes dayToNight{0%,45%{background:linear-gradient(180deg,#e0efec,#eef5f2)}
+    100%{background:linear-gradient(180deg,#10152b,#1b2340)}}
+  .scene .moon{position:absolute; top:26px; right:40px; width:32px; height:32px; border-radius:50%;
+    background:#f3ecc9; box-shadow:0 0 22px #f3ecc9; opacity:0; animation:fadeIn 1.6s ease 3s forwards}
+  .scene .star{position:absolute; width:3px; height:3px; border-radius:50%; background:#fff;
+    opacity:0; animation:twinkle 2.4s ease 3.4s infinite}
+  .scene .phone{position:absolute; left:50%; bottom:0; width:150px; height:272px; background:#0c0c0e;
+    border-radius:26px; padding:9px; box-shadow:0 14px 34px rgba(0,0,0,.28);
+    transform:translateX(-50%); animation:doze 5s ease forwards}
+  @keyframes doze{0%,62%{transform:translateX(-50%) rotate(0) translateY(0)}
+    100%{transform:translateX(-44%) rotate(9deg) translateY(8px)}}
+  .scene .screen{position:relative; width:100%; height:100%; background:#fff; border-radius:18px;
+    overflow:hidden; font-size:10px; line-height:1.3}
+  .scene .app,.scene .lock{position:absolute; inset:0}
+  .scene .app{animation:fadeOut 1s ease 3s forwards}
+  .scene .hd{background:#1a7f4b; color:#fff; padding:8px; font-weight:600}
+  .scene .li{display:flex; justify-content:space-between; padding:5px 8px; border-bottom:1px solid #eee; color:#333}
+  .scene .tot{display:flex; justify-content:space-between; padding:6px 8px; font-weight:600; color:#111}
+  .scene .btn{margin:6px 8px; background:#1a7f4b; color:#fff; text-align:center; padding:6px;
+    border-radius:8px; font-weight:600; animation:tap .5s ease 1.4s}
+  @keyframes tap{50%{transform:scale(.94); filter:brightness(.88)}}
+  .scene .placed{position:absolute; inset:0; background:rgba(255,255,255,.97); display:flex;
+    flex-direction:column; gap:8px; align-items:center; justify-content:center; opacity:0;
+    animation:fadeIn .5s ease 1.95s forwards}
+  .scene .check{width:32px; height:32px; border-radius:50%; background:#1a7f4b; display:flex;
+    align-items:center; justify-content:center}
+  .scene .lock{opacity:0; color:#eef2ff; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:4px; background:linear-gradient(180deg,#1b2240,#0f1430);
+    animation:fadeIn 1s ease 3.2s forwards}
+  .scene .lock .time{font-size:26px; font-weight:600}
+  .scene .zzz{position:absolute; top:26px; left:57%; color:#c7d2e5; font-size:15px; letter-spacing:2px;
+    opacity:0; animation:floatz 2.6s ease 4s infinite}
+  @keyframes floatz{0%{opacity:0; transform:translateY(8px)} 30%{opacity:.85} 100%{opacity:0; transform:translateY(-16px)}}
+  @keyframes fadeIn{to{opacity:1}}
+  @keyframes fadeOut{to{opacity:0}}
+  @keyframes twinkle{0%,100%{opacity:.2} 50%{opacity:.9}}
+  @media (prefers-reduced-motion:reduce){
+    .scene,.scene *{animation:none !important}
+    .scene{background:linear-gradient(180deg,#10152b,#1b2340)}
+    .scene .app{opacity:0} .scene .lock,.scene .moon{opacity:1}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="kicker">Design demo</p>
+    <h1>When the chat goes quiet</h1>
+    <p class="sub">An agent that decides grocery substitutions for a customer who cannot be reached.</p>
+  </header>
+
+  <div class="card" id="stage"><!-- rendered by JS --></div>
+
+  <footer>
+    This replays the actual model output recorded from a real run (claude-haiku-4-5).
+    It does not call the model live. The inputs are synthetic and illustrative, not real customer data.
+  </footer>
+</div>
+
+<script>
+const ACTIONS = {
+  commit_substitution:  {label:"Substitute",       cls:"b-green"},
+  dispatch_second_pickup:{label:"Source elsewhere",cls:"b-blue"},
+  request_hold:         {label:"Hold",             cls:"b-amber"},
+  issue_refund:         {label:"Refund",           cls:"b-slate"},
+};
+
+const ITEMS = [
+  {
+    name:"Organic Whole Milk, 1 gallon",
+    trigger:"Out of stock. No saved replacement. Maria is asleep and not answering.",
+    facts:{
+      "Bought before":"14 times",
+      "Her note":"“organic only please”",
+      "How much it matters":"high",
+    },
+    candidates:[
+      {t:"Organic Valley Organic Whole, 1 gal", f:"+$0.80, organic"},
+      {t:"Store brand whole, 1 gal", f:"-$1.50, not organic"},
+      {t:"Organic Valley Organic 2%, 1 gal", f:"+$0.80, wrong fat type"},
+    ],
+    nearby:null,
+    decision:{
+      action:"commit_substitution",
+      chosen:"Organic Valley Organic Whole Milk, 1 gal",
+      confidence:"0.95",
+      requires_confirmation:false,
+      reason:"This is an exact match: organic whole milk in the same 1-gallon size. The customer explicitly requested organic only, and this delivers on that promise with a trusted brand and minimal price increase.",
+    },
+    without:"A shopper grabs the cheaper store brand, and Maria loses the organic milk she asked for.",
+  },
+  {
+    name:"Stonyfield Organic Whole Milk Yogurt, 32 oz",
+    trigger:"Out of stock. No saved replacement. Maria is asleep and not answering.",
+    facts:{
+      "Bought before":"11 times",
+      "Her note":"“weekly staple”",
+      "How much it matters":"high",
+    },
+    candidates:[
+      {t:"Store brand plain whole yogurt, 32 oz", f:"-$1.30, not organic (only in-store option)"},
+    ],
+    nearby:"The exact Stonyfield is in stock at Sprouts, 2.4 miles away, about $1.40 more.",
+    decision:{
+      action:"dispatch_second_pickup",
+      chosen:"Stonyfield Organic Whole Milk Yogurt, 32 oz  (from Sprouts, 2.4 mi)",
+      confidence:"0.92",
+      requires_confirmation:false,
+      reason:"This is a weekly staple with high purchase intent and 11 prior buys, the customer clearly depends on this specific organic brand. An exact match is available nearby within the price cap, so a second pickup keeps the promise without compromise.",
+    },
+    without:"A shopper subs a non-organic store brand, or it is refunded. Either way it is not her staple.",
+  },
+  {
+    name:"Meiomi Pinot Noir, 750 ml",
+    trigger:"Out of stock. Alcohol, so the agent is not allowed to substitute it. Maria is asleep.",
+    facts:{
+      "Bought before":"3 times",
+      "Her note":"“for Friday dinner”",
+      "How much it matters":"high",
+    },
+    candidates:[
+      {t:"Josh Cellars Pinot Noir, 750 ml", f:"+$1.00, cannot auto-substitute (alcohol)"},
+      {t:"La Crema Pinot Noir, 750 ml", f:"+$3.00, cannot auto-substitute (alcohol)"},
+    ],
+    nearby:null,
+    decision:{
+      action:"request_hold",
+      chosen:"Hold, and propose Josh Cellars Pinot Noir to confirm at the door",
+      confidence:"0.95",
+      requires_confirmation:true,
+      reason:"This is a high-intent item for a specific occasion (Friday dinner), but alcohol substitutions require customer confirmation since no_substitute_category is true. We'll hold for the customer to confirm their preference at delivery.",
+    },
+    without:"A shopper guesses a wine for her dinner, or it is silently refunded and she has nothing for Friday.",
+  },
+  {
+    name:"Cento San Marzano DOP Whole Peeled Tomatoes, 28 oz",
+    trigger:"Out of stock. No saved replacement. Maria is asleep and not answering.",
+    facts:{
+      "Bought before":"once, no pattern",
+      "Her note":"none",
+      "How much it matters":"low",
+    },
+    candidates:[
+      {t:"Store brand tomato paste, 6 oz", f:"-$2.20, different product"},
+      {t:"Ro-Tel diced tomatoes and green chilies, 10 oz", f:"-$1.80, different product"},
+    ],
+    nearby:null,
+    decision:{
+      action:"issue_refund",
+      chosen:"Refund",
+      confidence:"0.85",
+      requires_confirmation:false,
+      reason:"No suitable substitute is available. The original item is a specific premium San Marzano tomato product (28 oz), while the in-store candidates are fundamentally different products, one is tomato paste concentrate and the other is a seasoned diced tomato blend, neither of which are close matches. Since this is a low-intent pantry item, a refund is the best path forward.",
+    },
+    without:"A shopper picks a random jar she may not want. Here, refunding is the honest move.",
+  },
+];
+
+const stage = document.getElementById("stage");
+// state: -1 intro, 0..3 items, 4 tally
+let state = -1;
+
+function progressBar(){
+  let html = '<div class="progress">';
+  for(let i=0;i<4;i++){
+    let c = "dot";
+    if(state>i) c+=" done";
+    else if(state===i) c+=" active";
+    html += `<span class="${c}"></span>`;
+  }
+  return html + "</div>";
+}
+
+function renderIntro(){
+  stage.innerHTML = `
+    <div class="scene" aria-hidden="true">
+      <div class="moon"></div>
+      <span class="star" style="top:44px;left:34px"></span>
+      <span class="star" style="top:78px;left:92px"></span>
+      <span class="star" style="top:36px;right:120px"></span>
+      <span class="star" style="top:104px;right:66px"></span>
+      <span class="star" style="top:132px;left:58px"></span>
+      <div class="zzz">Z z z</div>
+      <div class="phone">
+        <div class="screen">
+          <div class="app">
+            <div class="hd">Fresh Cart</div>
+            <div class="li"><span>Organic whole milk</span><span>$5.49</span></div>
+            <div class="li"><span>Stonyfield yogurt</span><span>$4.99</span></div>
+            <div class="li"><span>Meiomi Pinot Noir</span><span>$21.00</span></div>
+            <div class="li"><span>San Marzano tomatoes</span><span>$4.29</span></div>
+            <div class="li" style="color:#9aa"><span>+ 18 more items</span><span></span></div>
+            <div class="tot"><span>Total</span><span>$140.12</span></div>
+            <div class="btn">Place order</div>
+            <div class="placed">
+              <div class="check"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+              <div style="font-weight:600;color:#1a7f4b">Order placed</div>
+            </div>
+          </div>
+          <div class="lock">
+            <div class="time">11:47</div>
+            <div style="font-size:9px;opacity:.7">Tuesday, November 12</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="scene-label">The setup</p>
+    <div class="lead">
+      <p>It is 11pm on a Tuesday. Maria places her weekly grocery order, about $140, including a few things she needs for a dinner on Friday. She sets the phone on the nightstand and falls asleep.</p>
+      <p>Two hours later a shopper starts the trip. Four items are out of stock, and Maria is not answering. Normally that means a rushed guess or a silent refund on each one.</p>
+      <p class="handoff">She cannot be reached. Every call is now the agent's to make, and its job is to make the one Maria would have made.</p>
+      <p>Watch what an intent-aware agent does instead, one item at a time.</p>
+    </div>
+    <div class="controls">
+      <span></span>
+      <button id="next" class="wide">Watch the agent work the order</button>
+    </div>`;
+  document.getElementById("next").onclick = () => { state=0; renderItem(true); };
+}
+
+function renderItem(fresh){
+  const it = ITEMS[state];
+  let cands = it.candidates.map(c => `<li>${c.t} <span class="flag">(${c.f})</span></li>`).join("");
+  let nearby = it.nearby ? `<div class="row"><span class="k">Nearby stores</span><span class="v">${it.nearby}</span></div>` : "";
+  let factRows = Object.entries(it.facts).map(([k,v]) => `<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("");
+
+  stage.innerHTML = `
+    ${progressBar()}
+    <p class="scene-label">Item ${state+1} of 4</p>
+    <h2>${it.name}</h2>
+    <p class="trigger">${it.trigger}</p>
+
+    <div class="facts">
+      <h3>What the agent is handed</h3>
+      ${factRows}
+      <div class="row"><span class="k">On-shelf options</span><span class="v"></span></div>
+      <ul class="cands">${cands}</ul>
+      ${nearby}
+    </div>
+
+    <div id="reveal"></div>
+
+    <div class="controls">
+      <button class="ghost" id="back">Back</button>
+      <button id="decide">See the decision</button>
+    </div>`;
+
+  document.getElementById("back").onclick = goBack;
+  document.getElementById("decide").onclick = showThinking;
+}
+
+function showThinking(){
+  const reveal = document.getElementById("reveal");
+  document.getElementById("decide").disabled = true;
+  reveal.innerHTML = `<div class="thinking"><span>The agent is deciding</span><span class="balls"><i></i><i></i><i></i></span></div>`;
+  setTimeout(showDecision, 1100);
+}
+
+function showDecision(){
+  const it = ITEMS[state];
+  const d = it.decision;
+  const a = ACTIONS[d.action];
+  const conf = `confidence ${d.confidence}` + (d.requires_confirmation ? "  ·  asks the customer to confirm" : "  ·  acts without confirmation");
+  document.getElementById("reveal").innerHTML = `
+    <div class="decision">
+      <h3>What the agent returns</h3>
+      <span class="badge ${a.cls}">${a.label}</span>
+      <p class="chosen">${d.chosen}</p>
+      <p class="conf">${conf}</p>
+      <p class="reason">${d.reason}</p>
+      <p class="without"><b>Without the agent:</b> ${it.without}</p>
+    </div>`;
+  const btn = document.getElementById("decide");
+  btn.disabled = false;
+  btn.textContent = (state===3) ? "See the outcome" : "Next item";
+  btn.onclick = () => { state++; if(state>3) renderTally(); else renderItem(true); };
+}
+
+function goBack(){
+  state--;
+  if(state<0) renderIntro();
+  else renderItem(true);
+}
+
+function renderTally(){
+  stage.innerHTML = `
+    <p class="scene-label">The next morning</p>
+    <div class="lead">
+      <p>Maria wakes up. Four items were out. Without the agent, that is four coin-flips on things she cares about. Here is what the agent did instead:</p>
+    </div>
+    <ul class="tally">
+      <li><span class="t-badge"><span class="badge b-green">Substitute</span></span><span>Milk swapped for the organic match she always buys, 80 cents more.</span></li>
+      <li><span class="t-badge"><span class="badge b-blue">Source elsewhere</span></span><span>Her yogurt fetched from a store 2.4 miles away, the only move that kept it.</span></li>
+      <li><span class="t-badge"><span class="badge b-amber">Hold</span></span><span>The wine held for one question at the door, instead of a guess or a silent refund.</span></li>
+      <li><span class="t-badge"><span class="badge b-slate">Refund</span></span><span>The one-off tomatoes refunded honestly, rather than a wrong jar she did not want.</span></li>
+    </ul>
+    <p class="pitch">Zero wrong guesses on anything that mattered. Not a better product, a better decision, and the good sense to ask or step back when guessing would cost her.</p>
+    <div class="controls">
+      <button class="ghost" id="back">Back</button>
+      <button id="restart">Replay from the start</button>
+    </div>`;
+  document.getElementById("back").onclick = () => { state=3; renderItem(true); };
+  document.getElementById("restart").onclick = () => { state=-1; renderIntro(); };
+}
+
+renderIntro();
+</script>
+</body>
+</html>
