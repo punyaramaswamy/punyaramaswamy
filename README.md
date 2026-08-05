@@ -1,6 +1,6 @@
 # Hi, I'm Punya
 
-I'm a data scientist, previously at PayPal, and I'm looking for my next role in AI product design, solution architecture, or forward-deployed engineering: the work of turning a messy real problem into an agent that makes good decisions and knows when to stop and ask a human.
+I worked in Product Strategy and Data Science, previously at PayPal, and I'm looking for my next role in AI product design, solution architecture, or forward-deployed engineering: the work of turning a messy real problem into an agent that makes good decisions and knows when to stop and ask a human.
 
 I'm going about it the honest way. On my own time, with no one assigning it, I pick real problems, design an AI agent for each one end to end, and write up the reasoning behind every choice. It is how I keep learning, and it is the clearest way I know to show how I think instead of just listing skills on a resume.
 
