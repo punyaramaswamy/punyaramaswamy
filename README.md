@@ -12,8 +12,8 @@ https://punyaramaswamy.github.io/punyaramaswamy/
 
 - `index.html` is the interactive demo. It is a single self-contained page, no backend and no API key.
 - `case-study.md` is the full write-up: the problem, the design, the guardrails, and the reasoning behind each decision.
-- `prototype/substitution_agent.py` is the runnable prototype. Code assembles a brief of facts, hands it to the model once, and the model returns a single action through a tool call. Guardrails run in code before any decision is trusted.
-- `prototype/sample_run.txt` is the recorded output of a real run.
+- `substitution_agent.py` is the runnable prototype. Code assembles a brief of facts, hands it to the model once, and the model returns a single action through a tool call. Guardrails run in code before any decision is trusted.
+- `sample_run.txt` is the recorded output of a real run.
 
 ## A note on honesty
 
