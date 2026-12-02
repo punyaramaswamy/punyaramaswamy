@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punya Ramaswamy</title>
+<meta name="description" content="Punya Ramaswamy. I build AI products that read the person, not just the data.">
+<style>
+  :root{
+    --ink:#16181d; --muted:#6b7280; --line:#e7e7e4; --bg:#f6f6f3; --card:#ffffff;
+    --blue:#1d63c9; --blue-bg:#e8f0fc; --green:#1f9d63;
+    --navy:#0e1e33; --bg:#f3f1ea;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 82% -8%, #eef3fb 0%, rgba(238,243,251,0) 60%),
+      radial-gradient(700px 420px at -6% 6%, #f0efe9 0%, rgba(240,239,233,0) 55%),
+      var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px; margin:0 auto; padding:88px 24px 104px}
+
+  /* hero */
+  .eyebrow{display:inline-block; font-size:12.5px; font-weight:600; letter-spacing:.04em;
+    color:var(--blue); background:var(--blue-bg); padding:5px 11px; border-radius:999px; margin:0 0 18px}
+  h1{font-size:46px; line-height:1.05; margin:0 0 14px; letter-spacing:-.02em; font-weight:700}
+  .tagline{font-size:21px; line-height:1.45; margin:0 0 28px; color:var(--ink); font-weight:500}
+  .tagline b{color:var(--blue)}
+  .lede{font-size:17px; color:#3a3d44; margin:0 0 18px}
+  p{font-size:16px; color:#3a3d44; margin:0 0 18px}
+
+  .section-label{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+    margin:52px 0 18px; display:flex; align-items:center; gap:12px}
+  .section-label::after{content:""; flex:1; height:1px; background:var(--line)}
+
+  /* cards */
+  .card{position:relative; background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:24px 26px; box-shadow:0 1px 2px rgba(16,24,40,.04);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; margin-bottom:22px}
+  .card:hover{transform:translateY(-3px); box-shadow:0 14px 34px rgba(16,24,40,.10); border-color:#d8dbe0}
+  .card h3{font-size:20px; margin:0 0 4px; letter-spacing:-.01em}
+  .flag{font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--green); margin:0 0 10px}
+  .flag.muted{color:var(--muted)}
+  .card p{font-size:15px; color:#40434a; margin:0 0 18px; line-height:1.62}
+  .links{display:flex; flex-wrap:wrap; gap:10px}
+  .links a{font-size:14px; font-weight:600; text-decoration:none; color:var(--blue);
+    background:var(--blue-bg); padding:9px 15px; border-radius:9px; transition:filter .15s ease}
+  .links a:hover{filter:brightness(.96)}
+  .links a.primary{color:#fff; background:var(--blue)}
+
+  /* dashboard preview panel */
+  .preview{border-radius:12px; overflow:hidden; margin:0 0 20px;
+    background:var(--navy); box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+  .preview-bar{display:flex; align-items:center; gap:7px; padding:11px 14px;
+    background:rgba(255,255,255,.04); border-bottom:1px solid rgba(255,255,255,.07)}
+  .preview-bar .dot{width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.22)}
+  .preview-bar .ptitle{margin-left:8px; font-size:12px; color:rgba(255,255,255,.55);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.01em}
+  .preview-body{display:grid; grid-template-columns:repeat(3,1fr)}
+  .stat{padding:20px 18px; border-right:1px solid rgba(255,255,255,.07)}
+  .stat:last-child{border-right:none}
+  .stat .v{font-size:26px; font-weight:700; letter-spacing:-.01em; color:#fff; line-height:1}
+  .stat .v.money{color:#4fd191}
+  .stat .k{font-size:12px; color:rgba(255,255,255,.6); margin-top:8px; line-height:1.4}
+
+  .contact{margin-top:48px; padding-top:22px; border-top:1px solid var(--line);
+    font-size:15px; color:var(--muted)}
+  .contact a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line)}
+  .contact a:hover{border-color:var(--ink)}
+
+  @media (max-width:560px){
+    h1{font-size:38px} .tagline{font-size:18px}
+    .preview-body{grid-template-columns:1fr}
+    .stat{border-right:none; border-bottom:1px solid rgba(255,255,255,.07)}
+    .stat:last-child{border-bottom:none}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Punya Ramaswamy</h1>
+    <p class="tagline">I build AI products that read the <b>person, not just the data</b>.</p>
+
+    <p class="lede">Right now I'm enjoying the work of turning a messy real problem into an agent that makes good decisions and knows its own limits.</p>
+
+    <p>On my own time, with no one assigning it, I pick real problems, design an AI agent for each one end to end, and write up the reasoning behind every choice. It is how I keep learning, and it is the clearest way I know to show how I think instead of just listing skills on a resume.</p>
+
+    <p>I like to sit with a problem until I understand what is actually going on, not just the obvious symptom, and then design for the real thing.</p>
+
+    <p class="section-label">Right now</p>
+    <p>I'm writing short teardowns of everyday AI features: what broke in the user flow, why the team likely built it that way, and how I would improve and measure it. Newest: Google Maps Ask Maps. <a href="/teardowns.html" style="color:var(--blue); font-weight:600; text-decoration:none">Read the teardowns &rarr;</a></p>
+
+    <p class="section-label">Selected work</p>
+
+    <div class="card">
+      <h3>Loomavi</h3>
+      <p class="flag">Shipped product</p>
+      <p>A journal that writes back, for the ones who always wonder why. You type what is on your mind, Loomavi reads the pattern underneath it, and you get a personal insight in about 30 seconds. Live and in use, free to try.</p>
+      <div class="links">
+        <a class="primary" href="https://www.loomavi.com" target="_blank" rel="noopener">Try it</a>
+        <a href="/loomavi-note.html">Product note</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>FraudLens</h3>
+      <p class="flag muted">Design case study</p>
+      <div class="preview">
+        <div class="preview-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="ptitle">fraudlens · decision replay</span>
+        </div>
+        <div class="preview-body">
+          <div class="stat"><div class="v money">$990</div><div class="k">good-customer dollars handed back (67.5%)</div></div>
+          <div class="stat"><div class="v">13%</div><div class="k">loss on approvals, vs a 26% base rate</div></div>
+          <div class="stat"><div class="v">45</div><div class="k">blind, never-seen cases</div></div>
+        </div>
+      </div>
+      <p>A read-only AI agent that recovers the good customers a blunt fraud rule wrongly blocks. It investigates one blocked-but-low-risk card payment at a time with six read-only tools, then hands the evidence to a two-reviewer board: the same model given opposite jobs, protect the bank versus protect loyal customers, each deciding blind, with plain code reconciling the two votes. It cannot move money, and it escalates anything it is unsure about.</p>
+      <div class="links">
+        <a class="primary" href="/fraudlens/">Live demo</a>
+        <a href="/fraudlens/case-study.html">Case study</a>
+        <a href="https://github.com/punyaramaswamy/fraudlens">Code</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Instacart Substitution Agent</h3>
+      <p class="flag muted">Design case study</p>
+      <p>A design case study for an AI agent that decides what to do when a grocery item is out of stock and the customer cannot be reached. Instead of a blind refund or a random swap, it reads the customer's intent and picks one of four actions: substitute a close match, source the exact item from a nearby store, hold for confirmation, or refund. It backs off when it is not sure.</p>
+      <div class="links">
+        <a class="primary" href="/instacart-substitution-agent/">Live demo</a>
+        <a href="/instacart-substitution-agent/case-study.html">Case study</a>
+        <a href="https://github.com/punyaramaswamy/instacart-substitution-agent">Code</a>
+      </div>
+    </div>
+
+    <p class="contact">
+      Reach me on <a href="https://www.linkedin.com/in/punyabr">LinkedIn</a> or at <a href="mailto:punyaramaswamy@gmail.com">punyaramaswamy@gmail.com</a>.
+    </p>
+  </div>
+</body>
+</html>

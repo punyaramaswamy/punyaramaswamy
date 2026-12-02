@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Everyday AI Product Teardowns, Punya Ramaswamy</title>
+<meta name="description" content="Short teardowns of everyday AI features: user friction, edge cases, and product trade-offs. By Punya Ramaswamy.">
+<style>
+  :root{
+    --ink:#16181d; --muted:#6b7280; --line:#e7e5de; --bg:#f3f1ea; --card:#ffffff;
+    --blue:#1d63c9; --blue-bg:#e8f0fc; --green:#1f9d63; --navy:#0e1e33;
+    --soft:#4a4d54;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 84% -10%, #eaf5ee 0%, rgba(234,245,238,0) 60%),
+      radial-gradient(700px 420px at -6% 4%, #efeadd 0%, rgba(239,234,221,0) 55%),
+      var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.68; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:680px; margin:0 auto; padding:36px 24px 110px}
+
+  .back{display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:600;
+    text-decoration:none; color:var(--muted); margin-bottom:40px}
+  .back:hover{color:var(--ink)}
+
+  .eyebrow{font-size:12.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--green); margin:0 0 12px}
+  h1{font-size:38px; line-height:1.12; margin:0 0 16px; letter-spacing:-.02em; font-weight:700}
+  .standfirst{font-size:18px; color:var(--soft); margin:0 0 18px; line-height:1.55}
+  .note{font-size:14.5px; color:var(--muted); border-left:3px solid var(--line);
+    padding:2px 0 2px 16px; margin:22px 0 0; line-height:1.6}
+  .note a{color:var(--green); text-decoration:none; font-weight:600} .note a:hover{text-decoration:underline}
+
+  h2{font-size:22px; letter-spacing:-.01em; margin:44px 0 6px; font-weight:700}
+  p{font-size:16.5px; color:#26282d; margin:14px 0}
+  b,strong{font-weight:700; color:var(--ink)}
+  em{color:var(--soft)}
+
+  .pull{font-size:21px; line-height:1.45; font-weight:600; color:var(--ink);
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    padding:22px 0; margin:32px 0}
+  .pull .hl{color:var(--green)}
+
+  .cta{display:inline-flex; align-items:center; gap:8px; margin-top:34px; font-size:15px;
+    font-weight:600; text-decoration:none; color:#fff; background:var(--green);
+    padding:11px 20px; border-radius:10px; transition:filter .15s ease}
+  .cta:hover{filter:brightness(.96)}
+
+  .foot{margin-top:48px; padding-top:22px; border-top:1px solid var(--line);
+    font-size:13.5px; color:var(--muted); line-height:1.6}
+
+  hr{border:none; border-top:1px solid var(--line); margin:40px 0}
+
+  @media (max-width:600px){ h1{font-size:30px} }
+
+  ul,ol{margin:12px 0; padding-left:22px}
+  li{font-size:16.5px; color:#26282d; margin:10px 0}
+  h3{font-size:17px; margin:30px 0 4px; font-weight:700; letter-spacing:-.005em}
+  .index{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:6px 22px; margin:30px 0 8px}
+  .index li{margin:8px 0}
+  .index a{color:var(--green); text-decoration:none; font-weight:600} .index a:hover{text-decoration:underline}
+  .soon{color:var(--muted)}
+  .toplink{font-size:14px; font-weight:600; color:var(--muted); text-decoration:none}
+  .toplink:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+  <div class="wrap" id="top">
+    <a class="back" href="/">&larr; Punya Ramaswamy</a>
+
+    <p class="eyebrow">Ongoing series</p>
+    <h1>Everyday AI Product Teardowns</h1>
+    <p class="standfirst">I test one everyday AI feature at a time to look closely at user friction, edge cases, and product trade-offs. Each entry covers what I initially misunderstood, what actually broke in the user flow, why the team likely built it that way, and how I would improve and measure it.</p>
+
+    <h2 id="index-of-apps-tested">Index of apps tested</h2>
+    <ul class="index">
+      <li><a href="#day-1-google-maps">Day 1: Google Maps (Ask Maps)</a></li>
+    </ul>
+
+    <hr>
+
+    <h2 id="day-1-google-maps">Day 1: Google Maps (Ask Maps)</h2>
+    <p><strong>Focus:</strong> Planning a toddler-friendly Saturday outing on a weekday night. <em>Tested on one phone, in one evening session.</em></p>
+
+    <h3>What I initially got wrong</h3>
+    <p>At first, I thought Ask Maps gave no way to customize a generic weekend list for a toddler. After looking closer, I noticed the "Ask a question" bar at the bottom actually handles follow-ups well. Typing "toddler friendly" updated the plan to indoor play spaces and family restaurants. My first guess was wrong.</p>
+
+    <h3>What actually broke down</h3>
+    <p>Once the itinerary looked right, the real friction showed up in trying to save it for Saturday:</p>
+    <ol>
+      <li><strong>Real-time status inside a future plan:</strong> Each stop shows live weekday-night status (like "Closed, opens 10 am Wed") and a primary <strong>Directions</strong> button. When I am planning a few days ahead, live closing times and immediate navigation are noise. Each card already shows the distance in miles, which is enough to judge how far a place is without calculating weekday-night traffic.</li>
+      <li><strong>Confusing header icons:</strong> Mid-itinerary, I tapped the square-with-pencil icon at the top thinking it would expand or let me edit my plan. Instead, it is a generic <strong>New Chat</strong> button that wiped my active itinerary without a warning.</li>
+      <li><strong>Hidden history:</strong> When my plan disappeared, I looked under the <strong>You</strong> tab at the bottom of Maps, since that is where saved places and recents normally live. Ask Maps keeps its own separate history behind a small clock icon inside the Ask Maps screen, so my plan felt lost until I dug back into the tool.</li>
+    </ol>
+
+    <h3>Why Google probably built it this way</h3>
+    <p>To ship Ask Maps quickly, the team clearly reused standard Maps place cards and dropped them inside a standard chat header. That makes total sense for launch speed, because building custom itinerary cards and merging chat history into the main <strong>You</strong> tab takes heavy work across multiple teams.</p>
+
+    <h3>How I would improve it</h3>
+    <ul>
+      <li><strong>Match the primary button to user intent:</strong> When a prompt clearly asks for a future plan (like "this weekend"), swap the primary <strong>Directions</strong> button on each card for a <strong>Save</strong> button so users can bookmark stops into a weekend list. If the prompt timing is unclear, keep <strong>Directions</strong> as the safe default so no one gets stuck when they actually need to drive right away.</li>
+      <li><strong>Fix the header and history flow:</strong> Replace the compose icon during an active itinerary with a clear expand or edit option, and surface recent Ask Maps plans inside the <strong>You</strong> tab where users already expect to find their saved trips.</li>
+    </ul>
+
+    <h3>How I would measure it</h3>
+    <ul>
+      <li><strong>Success metric:</strong> Weekend return rate (users who create a future itinerary on a weekday and reopen or start navigation on at least one stop over the weekend).</li>
+      <li><strong>Guardrail metric:</strong> Navigation error rate (making sure swapping to a Save button does not accidentally hide Directions when a user actually wants to leave right away).</li>
+    </ul>
+
+    <p style="margin-top:36px"><a class="toplink" href="#index-of-apps-tested">&uarr; Back to top</a></p>
+  </div>
+</body>
+</html>
